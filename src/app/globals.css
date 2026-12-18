@@ -1,26 +1,100 @@
 @import "tailwindcss";
 
+/* Design tokens. Per-school branding later = override --brand (and --ink if wanted). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #1b2a4a;
+  --paper: #f8f6f1;
+  --raised: #ffffff;
+  --line: #dad4c6;
+  --brand: #2f6f5e;
+  --danger: #a6432f;
+  --danger-soft: #f5e1dc;
+  --fg: #26293a;
+  --muted: #6b6f85;
+  --amber: #b8722e;
+  --amber-soft: #f5e8d8;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --ink: #e8ebf5;
+    --paper: #14161f;
+    --raised: #1c1f2c;
+    --line: #313548;
+    --brand: #6fbfa6;
+    --danger: #e38a78;
+    --danger-soft: #3a2420;
+    --fg: #e8e9f0;
+    --muted: #9497ac;
+    --amber: #e0a860;
+    --amber-soft: #3a2e1c;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* "inline" makes utilities read the live variables, so dark mode needs no dark: prefixes */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-fg: var(--fg);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-muted: var(--muted);
+  --font-serif: var(--f-serif), Georgia, serif;
+  --font-sans: var(--f-sans), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--paper);
+    color: var(--fg);
+    font-family: var(--font-sans);
+  }
+}
+
+/* Signature details only. Everything else is utilities. */
+@layer components {
+  .ledger {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 31px,
+      color-mix(in srgb, var(--line) 55%, transparent) 31px 32px
+    );
+  }
+  .card-ruled {
+    border-top: 4px double var(--ink);
+  }
+  .seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n, 3), 1fr);
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+  }
+  .seg::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / var(--n, 3));
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    transform: translateX(calc(var(--i, 0) * 100%));
+    transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition: none !important;
+    animation: none !important;
+  }
 }
